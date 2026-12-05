@@ -38,3 +38,16 @@ def test_fick_erfc_boundary_values():
     c = semi_infinite_constant_surface(x, t=1.0, D=1.0, cs=2.0)
     assert abs(float(c[0]) - 2.0) < 1e-9
     assert float(c[1]) < 1e-6
+
+
+def test_sei_solver_converges_on_refined_grid():
+    """Unpreconditioned GMRES used to stall on this stiff system: at n = 40 the
+    film never grew and Newton exited silently at its iteration cap.  With the
+    Jacobi preconditioner the refined grid must grow the film and agree with
+    the published grid to well under a percent."""
+    import numpy as np
+    from gfckit.physics import simulate_sei_reaction_diffusion
+    _, L20 = simulate_sei_reaction_diffusion(n=20, dt=0.02, nsteps=100)
+    _, L40 = simulate_sei_reaction_diffusion(n=40, dt=0.02, nsteps=100)
+    assert float(L40[-1]) > 10 * float(L40[0])
+    assert np.max(np.abs(np.asarray(L40) - np.asarray(L20)) / np.asarray(L20)) < 5e-3

@@ -6,7 +6,8 @@ fractional kernel), so feeding them to `gfckit.identify` is a genuine
 cross-model test: does the memory-kernel identification recover a physically
 meaningful exponent / memory horizon?
 
-  * newton_krylov               -- JFNK solver (GMRES + autodiff JVPs)
+  * newton_krylov               -- JFNK solver (Jacobi-preconditioned GMRES
+                                   + autodiff JVPs), convergence checked
   * simulate_sei_reaction_diffusion -- moving-boundary reaction-diffusion SEI
                                        growth (Landau transform); implicit.
   * simulate_pdm_film_growth    -- reduced high-field oxide-growth model
@@ -25,25 +26,47 @@ jax.config.update("jax_enable_x64", True)
 # product J v = d/de F(x+e v) is supplied matrix-free by forward-mode autodiff
 # (jax.jvp).  No Jacobian is ever assembled.
 # --------------------------------------------------------------------------
-def newton_krylov(F, x0, tol=1e-9, maxiter=60):
+def newton_krylov(F, x0, tol=1e-9, maxiter=60, precond=None, return_info=False):
+    """Solve F(x) = 0 by Jacobian-free Newton-Krylov.
+
+    precond : optional function x -> d, a vector approximating the inverse of the
+        Jacobian diagonal (Jacobi preconditioner).  Stiff discretisations need
+        one: without it, unpreconditioned GMRES stalls on the SEI system (Jacobian
+        condition number 1e6-1e7) and Newton stops far above `tol`.
+    Stops when ||F|| <= tol, or when the residual has stagnated at round-off
+    (it no longer halves and is already below 1e-6), or after `maxiter` steps.
+    Returns x, or (x, residual_norm, iterations) if return_info is True; callers
+    should check the residual, since the loop runs under jit and cannot raise.
+    """
     def jvp_op(x):
         return lambda v: jax.jvp(F, (x,), (v,))[1]
 
     def cond(state):
-        x, res, it = state
-        return (res > tol) & (it < maxiter)
+        x, res, prev, it = state
+        stagnated = (res >= 0.5 * prev) & (res < 1e-6)
+        return (res > tol) & (it < maxiter) & ~stagnated
 
     def body(state):
-        x, res, it = state
+        x, res, _prev, it = state
         Fx = F(x)
-        dx, _ = gmres(jvp_op(x), -Fx, tol=1e-8, atol=1e-12, maxiter=200)
+        M = None if precond is None else (lambda v, d=precond(x): d * v)
+        dx, _ = gmres(jvp_op(x), -Fx, M=M, tol=1e-10, atol=0.0,
+                      restart=40, maxiter=50)
         x = x + dx
-        return x, jnp.linalg.norm(F(x)), it + 1
+        return x, jnp.linalg.norm(F(x)), res, it + 1
 
     x0 = jnp.asarray(x0, dtype=jnp.float64)
-    state = (x0, jnp.linalg.norm(F(x0)), 0)
-    x, _, _ = jax.lax.while_loop(cond, body, state)
+    r0 = jnp.linalg.norm(F(x0))
+    x, res, _, it = jax.lax.while_loop(cond, body, (x0, r0, jnp.inf, 0))
+    if return_info:
+        return x, res, it
     return x
+
+
+def _check(res, where, limit=1e-6):
+    if not float(res) <= limit:
+        raise RuntimeError(f"{where}: Newton-Krylov did not converge "
+                           f"(residual {float(res):.2e} > {limit:.0e})")
 
 
 # --------------------------------------------------------------------------
@@ -71,14 +94,25 @@ def simulate_sei_reaction_diffusion(D=1.0, k=1.0, Om=1.0, cb=1.0,
         rL = Lp - Om * k * u[0]                            # SEI growth = reaction rate
         return jnp.concatenate([r0[None], rint, rn[None], rL[None]])
 
+    def jacobi(X):
+        # inverse of the dominant Jacobian diagonal: flux row, implicit
+        # diffusion rows (1/dt + 2D/(L h)^2), Dirichlet row, growth row
+        L = X[n + 1]
+        d = jnp.concatenate([jnp.array([-D / (L * h) - k]),
+                             jnp.full(n - 1, 1.0 / dt + 2.0 * D / (L * h) ** 2),
+                             jnp.array([1.0, 1.0 / dt])])
+        return 1.0 / d
+
     @jax.jit
     def step(Xold):
-        return newton_krylov(lambda X: residual(X, Xold), Xold)
+        return newton_krylov(lambda X: residual(X, Xold), Xold,
+                             precond=jacobi, return_info=True)
 
     X = jnp.concatenate([jnp.full(n + 1, cb), jnp.array([L0])])
     Ls = [float(L0)]
-    for _ in range(nsteps):
-        X = step(X)
+    for i in range(nsteps):
+        X, res, _ = step(X)
+        _check(res, f"SEI step {i + 1}")
         Ls.append(float(X[n + 1]))
     t = jnp.arange(nsteps + 1) * dt
     return t, jnp.array(Ls)                                # L(t) ~ capacity loss
@@ -104,12 +138,13 @@ def simulate_pdm_film_growth(kg=0.5, kd=1.0, bdV=1.0, L0=0.5,
 
     @jax.jit
     def step(Xold):
-        return newton_krylov(lambda X: residual(X, Xold), Xold)
+        return newton_krylov(lambda X: residual(X, Xold), Xold, return_info=True)
 
     X = jnp.array([L0])
     Ls = [float(L0)]
-    for _ in range(nsteps):
-        X = step(X)
+    for i in range(nsteps):
+        X, res, _ = step(X)
+        _check(res, f"growth-law step {i + 1}")
         Ls.append(float(X[0]))
     t = jnp.arange(nsteps + 1) * dt
     L_ss = bdV / jnp.log(kd / kg)                          # analytic steady state
