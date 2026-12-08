@@ -1,0 +1,39 @@
+generating spectrum, same objective (mu, S0 at truth / refitted)
+  25-node, split: loss 1.019e-06 at truth (mu,S0)=(0.02,0.03); 1.575e-07 refitted (0.0194,0.0300); refitted data term 1.639e-09, ridge term 1.558e-07
+  on-grid (contains 0.3, 0.8): loss 6.118e-07 at truth (mu,S0)=(0.02,0.03); 6.118e-07 refitted (0.0200,0.0300); refitted data term 6.351e-32, ridge term 6.118e-07
+direct two-order fit over (alpha1, alpha2, w, mu, S0), no grid; L1 weights recomputed per order
+  start-converged: alpha=(0.300,0.800) w=(0.600,0.400) mu=0.0200 S0=0.0300; data loss 9.042e-33, R2 1.000000000
+  start-converged: alpha=(0.300,0.800) w=(0.600,0.400) mu=0.0200 S0=0.0300; data loss 1.870e-32, R2 1.000000000
+  start-converged: alpha=(0.300,0.800) w=(0.600,0.400) mu=0.0200 S0=0.0300; data loss 2.442e-32, R2 1.000000000
+  start-converged: alpha=(0.300,0.800) w=(0.600,0.400) mu=0.0200 S0=0.0300; data loss 2.613e-32, R2 1.000000000
+  start-converged: alpha=(0.300,0.800) w=(0.600,0.400) mu=0.0200 S0=0.0300; data loss 3.530e-32, R2 1.000000000
+  start-converged: alpha=(0.300,0.800) w=(0.600,0.400) mu=0.0200 S0=0.0300; data loss 7.902e-32, R2 1.000000000
+  start-converged: alpha=(0.300,0.800) w=(0.600,0.400) mu=0.0200 S0=0.0300; data loss 7.928e-32, R2 1.000000000
+  start-converged: alpha=(0.300,0.800) w=(0.600,0.400) mu=0.0200 S0=0.0300; data loss 1.927e-31, R2 1.000000000
+  start-converged: alpha=(0.300,0.800) w=(0.600,0.400) mu=0.0200 S0=0.0300; data loss 2.267e-31, R2 1.000000000
+  start-converged: alpha=(0.300,0.800) w=(0.600,0.400) mu=0.0200 S0=0.0300; data loss 4.330e-31, R2 1.000000000
+  start-converged: alpha=(0.800,0.300) w=(0.400,0.600) mu=0.0200 S0=0.0300; data loss 7.167e-31, R2 1.000000000
+  start-converged: alpha=(0.300,0.800) w=(0.600,0.400) mu=0.0200 S0=0.0300; data loss 1.241e-30, R2 1.000000000
+constrained simplex (SLSQP, w >= 0, sum w = 1, exact zeros allowed), mu and S0 fitted; loss = data + ridge*mean(diff(w)^2)
+  ridge = 1e-05
+    25-node uniform: loss 1.980e-09 (data 3.980e-10), R2 0.99999999, mean order 0.490, 24 nonzero weights; largest [(0.28, 0.091), (0.24, 0.087), (0.31, 0.083)]
+    25-node dirichlet1: loss 1.961e-09 (data 4.026e-10), R2 0.99999999, mean order 0.490, 24 nonzero weights; largest [(0.28, 0.091), (0.24, 0.086), (0.31, 0.085)]
+    25-node dirichlet2: loss 1.954e-09 (data 3.853e-10), R2 1.00000000, mean order 0.490, 24 nonzero weights; largest [(0.28, 0.089), (0.31, 0.086), (0.24, 0.083)]
+    25-node dirichlet3: loss 1.964e-09 (data 3.677e-10), R2 1.00000000, mean order 0.490, 24 nonzero weights; largest [(0.28, 0.09), (0.24, 0.085), (0.31, 0.085)]
+    on-grid uniform: loss 5.671e-09 (data 1.575e-09), R2 0.99999998, mean order 0.491, 18 nonzero weights; largest [(0.3, 0.114), (0.25, 0.112), (0.35, 0.097)]
+    on-grid dirichlet1: loss 5.681e-09 (data 1.573e-09), R2 0.99999998, mean order 0.491, 18 nonzero weights; largest [(0.3, 0.115), (0.25, 0.112), (0.35, 0.097)]
+    on-grid dirichlet2: loss 5.676e-09 (data 1.549e-09), R2 0.99999998, mean order 0.491, 18 nonzero weights; largest [(0.25, 0.113), (0.3, 0.112), (0.35, 0.097)]
+    on-grid dirichlet3: loss 5.669e-09 (data 1.537e-09), R2 0.99999998, mean order 0.491, 18 nonzero weights; largest [(0.3, 0.113), (0.25, 0.112), (0.35, 0.097)]
+  ridge = 0
+    25-node uniform: loss 1.904e-10 (data 1.904e-10), R2 1.00000000, mean order 0.490, 23 nonzero weights; largest [(0.24, 0.094), (0.28, 0.091), (0.21, 0.084)]
+    25-node dirichlet1: loss 1.112e-10 (data 1.112e-10), R2 1.00000000, mean order 0.492, 16 nonzero weights; largest [(0.74, 0.188), (0.28, 0.151), (0.31, 0.104)]
+    25-node dirichlet2: loss 1.652e-10 (data 1.652e-10), R2 1.00000000, mean order 0.492, 19 nonzero weights; largest [(0.21, 0.189), (0.28, 0.113), (0.31, 0.103)]
+    25-node dirichlet3: loss 2.089e-10 (data 2.089e-10), R2 1.00000000, mean order 0.491, 17 nonzero weights; largest [(0.7, 0.188), (0.31, 0.148), (0.84, 0.12)]
+    on-grid uniform: loss 1.380e-10 (data 1.380e-10), R2 1.00000000, mean order 0.492, 16 nonzero weights; largest [(0.25, 0.142), (0.3, 0.131), (0.2, 0.112)]
+    on-grid dirichlet1: loss 2.049e-10 (data 2.049e-10), R2 1.00000000, mean order 0.490, 13 nonzero weights; largest [(0.2, 0.212), (0.35, 0.172), (0.7, 0.095)]
+    on-grid dirichlet2: loss 1.434e-10 (data 1.434e-10), R2 1.00000000, mean order 0.493, 11 nonzero weights; largest [(0.3, 0.185), (0.8, 0.166), (0.25, 0.144)]
+    on-grid dirichlet3: loss 3.019e-10 (data 3.019e-10), R2 1.00000000, mean order 0.490, 16 nonzero weights; largest [(0.25, 0.259), (0.75, 0.138), (0.2, 0.087)]
+direct two-order fit under additive Gaussian noise (sd = level x sd of the clean curve), 20 realizations, 4 starts each, best of starts
+  noise   0.1%: alpha1 0.300±0.003, alpha2 0.800±0.003, w1 0.600±0.005   (truth 0.300, 0.800, 0.600)
+  noise   1.0%: alpha1 0.300±0.025, alpha2 0.806±0.031, w1 0.605±0.039   (truth 0.300, 0.800, 0.600)
+  noise   3.0%: alpha1 0.309±0.044, alpha2 0.831±0.069, w1 0.625±0.073   (truth 0.300, 0.800, 0.600)

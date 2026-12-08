@@ -114,9 +114,15 @@ def main():
               f"{flag}")
         if name in PLOT_EXCLUDE:
             continue
+        r2_single = None
+        ctrl = os.path.join(HERE, "data", "synthetic", "memory_kernel", "oxide_control.npz")
+        if name == "pdm_passivation" and os.path.exists(ctrl):
+            z = np.load(ctrl)
+            r2_single = float(1 - np.sum((z["u"] - z["u_single"]) ** 2)
+                              / np.sum((z["u"] - z["u"].mean()) ** 2))
         results.append(dict(name=name, family=family, order_grid=order_grid,
                             w=w, res_pl=1.0 - r2_pl, res_dist=1.0 - r2_dist,
-                            ground_truth=gt))
+                            ground_truth=gt, r2_single=r2_single))
     np.savez(cache, **store)
 
     path = plot_order_spectra(results, out)

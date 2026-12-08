@@ -1,0 +1,12 @@
+== slope-coverage windows (zero sink, constant forcing), 90% target ==
+orders      weights     t*       D(90%)  slope@start  slope@end   frac@2  frac@3
+(0.2, 0.9)  (0.5, 0.5)   1.000   3.108       0.863      0.232    0.75    0.89
+(0.3, 0.8)  (0.5, 0.5)   1.000   4.746       0.775      0.325    0.56    0.74
+(0.3, 0.8)  (0.6, 0.4)   0.444   4.746       0.775      0.325    0.56    0.74
+(0.4, 0.7)  (0.5, 0.5)   1.000   8.314       0.685      0.415    0.34    0.49
+numerical range: t* x 10^[-10,10] (20 decades, 800 log-spaced points), D from 0.25 to 16 in steps of 0.25, linear interpolation of coverage(D)
+
+== keystone: window centred t=1 vs window centred on the crossover t*=0.444 ==
+centre t = 1: twin (0.050,0.583) weights (0.17,0.83); RMS 0.9634%; W1 normalised 0.2790 (27.9%); unnormalised W1 = 0.25111
+centre t* = 0.444: twin (0.050,0.567) weights (0.17,0.83); RMS 0.8086%; W1 normalised 0.2784 (27.8%); unnormalised W1 = 0.25056
+normalisation: W1 divided by the width of the admissible order axis, 0.95 - 0.05 = 0.90

@@ -1,0 +1,15 @@
+u = t^alpha, N=2000, 200 realizations per level; mean ± sd (5th-95th percentile)
+truth alpha = 0.5
+  noise  0.0%: integral 0.500 ± 0.000 (0.500-0.500)   derivative 0.500 ± 0.000 (0.500-0.500)
+  noise  0.5%: integral 0.500 ± 0.000 (0.500-0.500)   derivative 0.395 ± 0.005 (0.390-0.400)
+  noise  1.0%: integral 0.500 ± 0.000 (0.500-0.500)   derivative 0.338 ± 0.004 (0.330-0.340)
+  noise  2.0%: integral 0.500 ± 0.001 (0.500-0.500)   derivative 0.271 ± 0.002 (0.270-0.280)
+  noise  5.0%: integral 0.500 ± 0.003 (0.495-0.505)   derivative 0.179 ± 0.003 (0.170-0.180)
+  noise 10.0%: integral 0.500 ± 0.005 (0.490-0.510)   derivative 0.102 ± 0.004 (0.100-0.110)
+truth alpha = 0.4725
+  noise  0.0%: integral 0.475 ± 0.000 (0.475-0.475)   derivative 0.470 ± 0.000 (0.470-0.470)
+  noise  0.5%: integral 0.472 ± 0.002 (0.470-0.475)   derivative 0.388 ± 0.004 (0.380-0.390)
+  noise  1.0%: integral 0.472 ± 0.002 (0.470-0.475)   derivative 0.330 ± 0.002 (0.330-0.330)
+  noise  2.0%: integral 0.472 ± 0.002 (0.470-0.475)   derivative 0.269 ± 0.003 (0.260-0.270)
+  noise  5.0%: integral 0.472 ± 0.003 (0.470-0.475)   derivative 0.177 ± 0.005 (0.170-0.180)
+  noise 10.0%: integral 0.472 ± 0.005 (0.465-0.480)   derivative 0.102 ± 0.004 (0.100-0.110)

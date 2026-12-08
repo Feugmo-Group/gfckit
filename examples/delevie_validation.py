@@ -44,9 +44,9 @@ DEC_GRID = np.arange(-3.0, 1.01, 0.25)
 
 # Pores that share R/C exactly but differ in absolute R, C and in length.
 # Equal R/C is what makes them degenerate; different L is what we want to see.
-GEOMS = [(r"$L\times3$,  $R,C\times10$", 10.0, 3.0),
-         (r"$L\times\frac{1}{2}$, $R,C\times100$", 100.0, 0.5),
-         (r"$L\times8$,  $R,C\times\frac{1}{20}$", 0.05, 8.0)]
+GEOMS = [(r"$\ell\times3$,  $R,C\times10$", 10.0, 3.0),
+         (r"$\ell\times\frac{1}{2}$, $R,C\times100$", 100.0, 0.5),
+         (r"$\ell\times8$,  $R,C\times\frac{1}{20}$", 0.05, 8.0)]
 
 
 def main():

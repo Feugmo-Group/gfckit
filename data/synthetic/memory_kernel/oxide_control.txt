@@ -1,0 +1,6 @@
+data: simulate_pdm_film_growth(nsteps=700, dt=0.02): N=701, u0=0.5000, u_end=1.4422
+single-order L1 relaxation (alpha, mu, S fitted; u0 fixed): alpha=0.8004, mu=1.0298, S=1.5246, R2=0.998422
+offset power law A t^alpha + B (recomputed now): alpha=0.120, R2=0.8620
+offset power law (cached fit):          alpha=0.120, R2=0.8620
+distributed-order fit (cached fit):     R2=0.99840; weight-mean order=0.800, mass within 0.05 of the mean=1.000
+R2 gain of distributed over single order: -0.000018

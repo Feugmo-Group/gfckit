@@ -50,3 +50,20 @@ def build_conditions(alpha, lam, c_sink, rates, N, dt, noise=0.0, seed=0):
         u_list.append(u)
         ds_list.append(kc * dt)
     return t, u_list, ds_list
+
+
+def build_conditions_native(alpha, lam, c_sink, rates, N, dt, noise=0.0, seed=0):
+    """Like `build_conditions`, but each condition is solved on its own internal
+    grid s = k*dt*n, so no interpolation onto a common grid is involved and the
+    data are exactly what the discrete operator with step k*dt reproduces.
+    Returns (t, u_list, ds_list); the clock is u_c(t) = v(k_c t) as before."""
+    t = jnp.arange(N) * dt
+    keys = jax.random.split(jax.random.PRNGKey(seed), len(rates))
+    u_list, ds_list = [], []
+    for kc, kk in zip(rates, keys):
+        s_grid = jnp.arange(N) * (dt * kc)
+        u = solve_gfode_constant(alpha, lam, c_sink, s_grid)
+        u = u + noise * float(jnp.std(u)) * jax.random.normal(kk, (N,))
+        u_list.append(u)
+        ds_list.append(kc * dt)
+    return t, u_list, ds_list

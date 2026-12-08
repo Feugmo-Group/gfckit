@@ -1,0 +1,3 @@
+== truncated vs full history, one condition (k=0.6, N=600, clean) ==
+  truncated (250 lags): loss at truth 5.0827e-03; minimum 2.7615e-04 at (alpha=0.7494, lambda=0.0735); ratio 18.41
+  full history (600 lags): loss at truth 3.2359e-29; minimum 3.3647e-29 at (alpha=0.5000, lambda=0.5000); ratio 0.9617

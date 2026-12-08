@@ -92,7 +92,7 @@ def _grid_search_fine(lp, a_lo=0.1, a_hi=0.9, l_lo=0.05, l_hi=1.5,
 
 
 # -------------------- tempered-kernel (alpha, lam) recovery ---------------
-def recover_params_strong(u_list, ds_list, c_sink, n_lag):
+def recover_params_strong(u_list, ds_list, c_sink, n_lag, n_skip=None):
     """Strong form: (alpha,lam) minimizing the operator residual over conditions.
     Differentiates the data -> accurate on clean data, sensitive to noise.
 
@@ -110,11 +110,16 @@ def recover_params_strong(u_list, ds_list, c_sink, n_lag):
     in alpha and lambda for C=2..4, so only the C=1 point changes."""
     u_arr = jnp.stack(u_list)
     ds_arr = jnp.array(ds_list)
+    # n_lag is the number of memory weights kept; n_skip is how many leading
+    # samples are left out of the residual.  Default n_skip=n_lag reproduces the
+    # original truncated estimator.  n_lag=len(u) keeps the full history, and a
+    # separate n_skip then holds the evaluated samples fixed across the two.
+    skip = n_lag if n_skip is None else n_skip
 
     def one(u, ds, alpha, lam):
         w = tempered_powerlaw_L1_weights(alpha, lam, n_lag, ds)
         d = apply_gfd(u, w)
-        return jnp.mean((d[n_lag:] - c_sink) ** 2)
+        return jnp.mean((d[skip:] - c_sink) ** 2)
 
     lp = jax.jit(lambda a, l: jnp.mean(
         jax.vmap(lambda u, ds: one(u, ds, a, l))(u_arr, ds_arr)))

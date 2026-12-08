@@ -390,6 +390,12 @@ def mirror_figure(paths, *dirs):
     import shutil
     if isinstance(paths, str):
         paths = [paths]
+    # GFCKIT_FIGURE_DIR redirects the copy to one directory and skips the
+    # default target folders
+    override = os.environ.get("GFCKIT_FIGURE_DIR")
+    if override:
+        os.makedirs(override, exist_ok=True)
+        dirs = (override,)
     out = []
     for p in paths:
         for ext in (".pdf", ".png"):
@@ -1181,7 +1187,7 @@ def plot_delevie(w, Zmag, wc, alpha_hf, rms_hf, w_ex, ex, geoms, floor,
     ax_z.loglog(wn, hf, "C3--", lw=1.1, label=r"$(j\omega)^{-1/2}$  (exact)")
     ax_z.loglog(wn, lf, "C2:", lw=1.1, label=r"$(j\omega)^{-1}$  (capacitive)")
     ax_z.axvline(wc, color="0.4", ls=":", lw=1.0)
-    ax_z.text(wc * 1.5, Zn.max() * 0.35, r"$\omega_c=1/RCL^2$", fontsize=7.0,
+    ax_z.text(wc * 1.5, Zn.max() * 0.35, r"$\omega_c=1/(RC\ell^2)$", fontsize=7.0,
               color="0.3")
     ax_z.set(ylabel=r"$|Z(\omega)|$  [$\Omega$]")
     ax_z.set_ylim(Zn.min() * 0.4, Zn.max() * 2.5)
@@ -1202,7 +1208,7 @@ def plot_delevie(w, Zmag, wc, alpha_hf, rms_hf, w_ex, ex, geoms, floor,
     # placed to the RIGHT of the dip: to its left the label collided with the
     # descending branch and crossed the omega_c guide
     ax_e.annotate(f"undershoot to {exn[j]:.2f}\n"
-                  f"at $\\omega\\approx{wxn[j]/wc:.0f}\\,\\omega_c$",
+                  f"at $\\omega\\approx{wxn[j]/wc:.1f}\\,\\omega_c$",
                   xy=(wxn[j], exn[j]), xytext=(wxn[j] * 60, 0.313),
                   fontsize=7.0, color="0.25", ha="left", va="bottom",
                   arrowprops=dict(arrowstyle="->", color="0.45", lw=0.8))
@@ -1286,7 +1292,7 @@ def plot_real_window(rows, d_required, out_path):
               height=0.72, zorder=2)
     ax_d.axvline(d_required, color="C3", lw=1.4, ls="--", zorder=3)
     ax_d.text(d_required + 0.12, len(rows) - 0.4,
-              f"{d_required} decades\nrequired", color="C3", fontsize=7.0,
+              f"{d_required}-decade slope-\ncoverage benchmark", color="C3", fontsize=7.0,
               va="top")
     ax_d.set_yticks(y)
     ax_d.set_yticklabels([names[i] for i in order], fontsize=7.0)
@@ -1298,7 +1304,7 @@ def plot_real_window(rows, d_required, out_path):
     # inside the green band: right-aligned across the panel it ran through the
     # requirement line, and left of the y spine it sat in the tick-label gutter
     ax_d.text(d_required + 0.12, len(rows) * 0.45,
-              f"none of {len(rows)}\ncells reaches\nthe threshold;\n"
+              f"none of {len(rows)}\ncells reaches\nthe benchmark;\n"
               f"best is {dec.max():.2f}",
               fontsize=7.0, color="0.3", va="center")
     import matplotlib.patches as mpatches
@@ -1398,9 +1404,11 @@ def plot_order_spectra(results, out_path):
             ax.axvline(gt, color="k", ls="--", lw=1.0)
         r2_pl = 1.0 - res["res_pl"]
         r2_sp = 1.0 - res["res_dist"]
-        ax.set_title(f"{display_name(res['name'])}\n"
-                     f"$R^2$: power law {r2_pl:.3f}, spectrum {r2_sp:.3f}",
-                     fontsize=7)
+        title = (f"{display_name(res['name'])}\n"
+                 f"$R^2$: power law {r2_pl:.3f}, spectrum {r2_sp:.3f}")
+        if res.get("r2_single") is not None:
+            title += f"\nsingle-order relaxation {res['r2_single']:.5f}"
+        ax.set_title(title, fontsize=7)
         ax.set_xlim(0, 1)
         ax.set_ylim(0, wmax * 1.08)
         ax.set_xlabel(r"order $\alpha$")
